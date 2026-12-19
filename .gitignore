@@ -41,3 +41,11 @@ out/
 
 # application config
 application.yml
+
+# Machine-specific connection details
+/src/main/resources/application-local.yml
+.env
+.env.*
+*.env
+*.env.*
+*.envrc

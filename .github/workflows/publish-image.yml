@@ -1,0 +1,73 @@
+name: Build and publish API image
+
+on:
+  workflow_call:
+    inputs:
+      profile:
+        required: true
+        type: string
+    secrets:
+      DOCKERHUB_USERNAME:
+        required: true
+      DOCKERHUB_PASSWORD:
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: accounting-api-image-${{ inputs.profile }}
+  cancel-in-progress: false
+
+jobs:
+  image:
+    if: >-
+      (github.ref == 'refs/heads/develop' && inputs.profile == 'dev') ||
+      (github.ref == 'refs/heads/product' && inputs.profile == 'prod')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: ${{ inputs.profile }}
+    env:
+      PROFILE: ${{ inputs.profile }}
+      IMAGE: ${{ vars.DOCKERHUB_IMAGE }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Test on H2 and build the selected profile
+        env:
+          SPRING_PROFILES_ACTIVE: ci
+          SPRING_DATASOURCE_URL: jdbc:h2:mem:ci;MODE=MySQL;DB_CLOSE_DELAY=-1
+          SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.h2.Driver
+          SPRING_DATASOURCE_USERNAME: sa
+          SPRING_DATASOURCE_PASSWORD: ''
+        run: bash .github/scripts/build-image-jar.sh
+      - name: Check Docker Hub image name
+        run: |
+          if [[ ! "$IMAGE" =~ ^[a-z0-9][a-z0-9._-]*/[a-z0-9][a-z0-9._-]*$ ]]; then
+            echo "::error::Set DOCKERHUB_IMAGE to namespace/repository without a tag."
+            exit 1
+          fi
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_PASSWORD }}
+      - name: Publish Watchtower tag and commit tag
+        uses: docker/build-push-action@v7
+        with:
+          context: ./build/image
+          file: ./build/image/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          build-args: |
+            PROFILE=${{ inputs.profile }}
+          tags: |
+            ${{ env.IMAGE }}:${{ inputs.profile }}
+            ${{ env.IMAGE }}:${{ inputs.profile }}-${{ github.sha }}
+          labels: |
+            org.opencontainers.image.revision=${{ github.sha }}

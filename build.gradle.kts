@@ -53,3 +53,13 @@ tasks.withType<Test> {
     useJUnitPlatform()
 }
 
+
+// Keep local builds unchanged. CI packages only the requested Spring profile.
+val imageProfile = providers.gradleProperty("imageProfile").orNull
+if (imageProfile != null) {
+    require(imageProfile == "dev" || imageProfile == "prod")
+    tasks.processResources {
+        exclude("application-local.yml")
+        exclude(if (imageProfile == "dev") "application-prod.yml" else "application-dev.yml")
+    }
+}

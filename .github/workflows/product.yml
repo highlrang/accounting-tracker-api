@@ -1,0 +1,19 @@
+name: Publish API (prod)
+
+on:
+  push:
+    branches: [product]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/product'
+    uses: ./.github/workflows/publish-image.yml
+    with:
+      profile: prod
+    secrets:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_PASSWORD: ${{ secrets.DOCKERHUB_PASSWORD }}
