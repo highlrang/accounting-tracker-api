@@ -7,11 +7,11 @@
 
 ## GitHub Actions 설정
 
-저장소의 Settings → Secrets and variables → Actions에서 아래 세 항목을 설정한다.
+저장소의 Settings → Secrets and variables → Actions → Secrets에서 아래 세 항목을 Repository secrets로 등록한다.
 
 | 종류 | 이름 | 값 |
 |---|---|---|
-| Variable | DOCKERHUB_IMAGE | Docker Hub의 `namespace/repository`. 레지스트리 주소와 태그는 생략한다. |
+| Secret | DOCKERHUB_IMAGE | Docker Hub의 `namespace/repository`. 레지스트리 주소와 태그는 생략한다. |
 | Secret | DOCKERHUB_USERNAME | Docker Hub 로그인 아이디 |
 | Secret | DOCKERHUB_PASSWORD | 대상 저장소에 쓰기 권한이 있는 Docker Hub 개인 액세스 토큰(PAT). 2단계 인증을 쓰는 계정은 토큰이 필요하다. |
 
