@@ -8,8 +8,11 @@ services:
       - ./account-api-dev.env
     environment:
       SPRING_PROFILES_ACTIVE: dev
+      LOG_PATH: /app/logs
     ports:
       - "8080:8080"
+    volumes:
+      - ./logs:/app/logs
     labels:
       com.centurylinklabs.watchtower.enable: "true"
     logging:
