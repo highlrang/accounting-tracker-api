@@ -1,0 +1,20 @@
+services:
+  account-api:
+    image: jhw127/account-api:dev
+    container_name: account-api
+    mem_limit: 768m
+    restart: always
+    env_file:
+      - ./account-api-dev.env
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+    ports:
+      - "8080:8080"
+    labels:
+      com.centurylinklabs.watchtower.enable: "true"
+    networks:
+      - dev-ntw
+
+networks:
+  dev-ntw:
+    external: true

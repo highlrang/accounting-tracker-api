@@ -48,4 +48,6 @@ application.yml
 .env.*
 *.env
 *.env.*
+!**/*.env.example
+**/account-api-dev.env
 *.envrc
