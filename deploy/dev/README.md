@@ -11,4 +11,7 @@ docker compose up -d account-api
 docker compose logs --tail=100 account-api
 ```
 
+Follow the live application log with `docker compose logs -f --tail=100 account-api`.
+Docker retains up to five 10 MiB JSON log files for this container.
+
 The `account-api-dev.env` file must remain on the server. Restrict it so that only the server account can read it.

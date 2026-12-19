@@ -12,6 +12,11 @@ services:
       - "8080:8080"
     labels:
       com.centurylinklabs.watchtower.enable: "true"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
     networks:
       - dev-ntw
 
