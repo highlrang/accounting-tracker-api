@@ -50,6 +50,25 @@ data class MonthlyIncomeResponse(
 )
 
 // ========================================
+// 월별 나간 돈 (지출·대출 상환)
+// ========================================
+
+data class MonthlyOutgoRow(
+    // yyyy-MM
+    val month: String,
+    val expenseAmount: BigDecimal,
+    val interestAmount: BigDecimal,
+    val principalAmount: BigDecimal,
+    // 원금·이자를 아직 나누지 않은 상환 (이자·원금 합계에 들어가지 않음)
+    val reviewCount: Int,
+    val reviewAmount: BigDecimal
+)
+
+data class MonthlyOutgoResponse(
+    val rows: List<MonthlyOutgoRow>
+)
+
+// ========================================
 // 입금 차이
 // ========================================
 

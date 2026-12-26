@@ -2,7 +2,9 @@ package com.myproject.accounting_tracking_api.controller
 
 import com.myproject.accounting_tracking_api.dto.DepositDiffResponse
 import com.myproject.accounting_tracking_api.dto.MonthlyIncomeResponse
+import com.myproject.accounting_tracking_api.dto.MonthlyOutgoResponse
 import com.myproject.accounting_tracking_api.dto.ReceivablesResponse
+import com.myproject.accounting_tracking_api.service.OutgoStatisticsService
 import com.myproject.accounting_tracking_api.service.StatisticsService
 import org.springframework.format.annotation.DateTimeFormat
 import org.springframework.http.ResponseEntity
@@ -16,7 +18,8 @@ import java.time.YearMonth
 @RestController
 @RequestMapping("/api/statistics")
 class StatisticsController(
-    private val statisticsService: StatisticsService
+    private val statisticsService: StatisticsService,
+    private val outgoStatisticsService: OutgoStatisticsService
 ) {
 
     // 입금 예정 / 미수금 경과
@@ -49,6 +52,21 @@ class StatisticsController(
                 YearMonth.parse(from),
                 YearMonth.parse(to),
                 customerId
+            )
+        )
+    }
+
+    // 월별 지출·대출 이자·대출 원금 (from, to: yyyy-MM)
+    @GetMapping("/monthly-outgo")
+    fun getMonthlyOutgo(
+        @RequestParam from: String,
+        @RequestParam to: String
+    ): ResponseEntity<MonthlyOutgoResponse> {
+
+        return ResponseEntity.ok(
+            outgoStatisticsService.getMonthlyOutgo(
+                YearMonth.parse(from),
+                YearMonth.parse(to)
             )
         )
     }
